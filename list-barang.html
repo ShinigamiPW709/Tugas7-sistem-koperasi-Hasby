@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>List Barang</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 30px;
+      }
+
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        animation: fadeIn 0.6s ease;
+      }
+
+      .header {
+        background: white;
+        padding: 30px;
+        border-radius: 15px 15px 0 0;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+        border-top: 5px solid #c31432;
+      }
+
+      h1 {
+        color: #c31432;
+        font-size: 2.2em;
+        margin-bottom: 10px;
+      }
+
+      .controls {
+        display: flex;
+        gap: 15px;
+        margin-top: 20px;
+        flex-wrap: wrap;
+      }
+
+      .search-box {
+        flex: 1;
+        min-width: 250px;
+        position: relative;
+      }
+
+      .search-box input {
+        width: 100%;
+        padding: 12px 40px 12px 15px;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        font-size: 1em;
+        transition: all 0.3s ease;
+      }
+
+      .search-box input:focus {
+        outline: none;
+        border-color: #c31432;
+        box-shadow: 0 0 0 3px rgba(195, 20, 50, 0.1);
+      }
+
+      .search-icon {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #999;
+      }
+
+      .filter-select {
+        padding: 12px 15px;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        font-size: 1em;
+        background: white;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .filter-select:focus {
+        outline: none;
+        border-color: #c31432;
+      }
+
+      .btn {
+        padding: 12px 25px;
+        border: none;
+        border-radius: 8px;
+        font-size: 1em;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #c31432 0%, #8b0d2e 100%);
+        color: white;
+        box-shadow: 0 4px 15px rgba(195, 20, 50, 0.3);
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(195, 20, 50, 0.4);
+      }
+
+      .table-container {
+        background: white;
+        padding: 30px;
+        border-radius: 0 0 15px 15px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 800px;
+      }
+
+      thead {
+        background: linear-gradient(135deg, #c31432 0%, #8b0d2e 100%);
+        color: white;
+      }
+
+      th {
+        padding: 15px;
+        text-align: left;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.9em;
+        letter-spacing: 0.5px;
+      }
+
+      tbody tr {
+        border-bottom: 1px solid #f0f0f0;
+        transition: all 0.3s ease;
+      }
+
+      tbody tr:hover {
+        background: #f8f9fa;
+        transform: scale(1.01);
+      }
+
+      td {
+        padding: 15px;
+        color: #333;
+      }
+
+      .product-image {
+        width: 60px;
+        height: 60px;
+        border-radius: 8px;
+        object-fit: cover;
+        border: 2px solid #f0f0f0;
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.85em;
+        font-weight: bold;
+      }
+
+      .badge-success {
+        background: #d4edda;
+        color: #155724;
+      }
+
+      .badge-warning {
+        background: #fff3cd;
+        color: #856404;
+      }
+
+      .badge-danger {
+        background: #f8d7da;
+        color: #721c24;
+      }
+
+      .action-buttons {
+        display: flex;
+        gap: 8px;
+      }
+
+      .btn-sm {
+        padding: 6px 12px;
+        font-size: 0.85em;
+        border-radius: 5px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .btn-edit {
+        background: #ffc107;
+        color: #000;
+      }
+
+      .btn-delete {
+        background: #dc3545;
+        color: white;
+      }
+
+      .btn-sm:hover {
+        transform: scale(1.1);
+      }
+
+      .stats-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-bottom: 20px;
+      }
+
+      .stat-box {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 15px;
+        border-radius: 10px;
+        text-align: center;
+      }
+
+      .stat-box h3 {
+        font-size: 2em;
+        margin-bottom: 5px;
+      }
+
+      .stat-box p {
+        font-size: 0.9em;
+        opacity: 0.9;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @media (max-width: 768px) {
+        body {
+          padding: 15px;
+        }
+
+        h1 {
+          font-size: 1.5em;
+        }
+
+        .controls {
+          flex-direction: column;
+        }
+
+        .search-box {
+          min-width: 100%;
+        }
+
+        .table-container {
+          padding: 15px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="stats-row">
+        <div class="stat-box">
+          <h3 id="total-items">0</h3>
+          <p>Total Barang</p>
+        </div>
+        <div class="stat-box">
+          <h3 id="total-categories">0</h3>
+          <p>Kategori</p>
+        </div>
+        <div class="stat-box">
+          <h3 id="low-stock">0</h3>
+          <p>Stok Menipis</p>
+        </div>
+      </div>
+
+      <div class="header">
+        <h1>📦 Daftar Barang Koperasi</h1>
+        <div class="controls">
+          <div class="search-box">
+            <input
+              type="text"
+              id="searchInput"
+              placeholder="Cari nama barang..."
+            />
+            <span class="search-icon">🔍</span>
+          </div>
+          <select class="filter-select" id="categoryFilter">
+            <option value="">Semua Kategori</option>
+            <option value="Makanan">Makanan</option>
+            <option value="Minuman">Minuman</option>
+            <option value="Alat Tulis">Alat Tulis</option>
+            <option value="Elektronik">Elektronik</option>
+          </select>
+          <button class="btn btn-primary" onclick="tambahBarang()">
+            + Tambah Barang
+          </button>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table id="productsTable">
+          <thead>
+            <tr>
+              <th>Gambar</th>
+              <th>Kode</th>
+              <th>Nama Barang</th>
+              <th>Kategori</th>
+              <th>Stok</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <!-- Data will be populated by JavaScript -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <script>
+      const products = [
+        {
+          id: 1,
+          code: "BRG001",
+          name: "Indomie Goreng",
+          category: "Makanan",
+          stock: 150,
+          image: "🍜",
+        },
+        {
+          id: 2,
+          code: "BRG002",
+          name: "Aqua 600ml",
+          category: "Minuman",
+          stock: 200,
+          image: "💧",
+        },
+        {
+          id: 3,
+          code: "BRG003",
+          name: "Buku Tulis 38 Lembar",
+          category: "Alat Tulis",
+          stock: 45,
+          image: "📓",
+        },
+        {
+          id: 4,
+          code: "BRG004",
+          name: "Pulpen Standard AE7",
+          category: "Alat Tulis",
+          stock: 8,
+          image: "✏️",
+        },
+        {
+          id: 5,
+          code: "BRG005",
+          name: "Teh Botol Sosro",
+          category: "Minuman",
+          stock: 120,
+          image: "🍵",
+        },
+        {
+          id: 6,
+          code: "BRG006",
+          name: "Mie Sedaap",
+          category: "Makanan",
+          stock: 95,
+          image: "🍜",
+        },
+        {
+          id: 7,
+          code: "BRG007",
+          name: "Sabun Lifebuoy",
+          category: "Perlengkapan",
+          stock: 60,
+          image: "🧼",
+        },
+        {
+          id: 8,
+          code: "BRG008",
+          name: "Sikat Gigi Pepsodent",
+          category: "Perlengkapan",
+          stock: 3,
+          image: "🪥",
+        },
+        {
+          id: 9,
+          code: "BRG009",
+          name: "Kopi Kapal Api",
+          category: "Minuman",
+          stock: 85,
+          image: "☕",
+        },
+        {
+          id: 10,
+          code: "BRG010",
+          name: "Sari Roti Tawar",
+          category: "Makanan",
+          stock: 25,
+          image: "🍞",
+        },
+      ];
+
+      function getStockStatus(stock) {
+        if (stock > 100)
+          return { badge: "badge-success", text: "Aman", icon: "✅" };
+        if (stock > 20)
+          return { badge: "badge-warning", text: "Sedang", icon: "⚠️" };
+        return { badge: "badge-danger", text: "Habis", icon: "🔴" };
+      }
+
+      function renderTable(data = products) {
+        const tbody = document.getElementById("tableBody");
+        tbody.innerHTML = "";
+
+        data.forEach((product) => {
+          const status = getStockStatus(product.stock);
+          const row = `
+                    <tr>
+                        <td><div style="font-size: 40px;">${product.image}</div></td>
+                        <td><strong>${product.code}</strong></td>
+                        <td>${product.name}</td>
+                        <td>${product.category}</td>
+                        <td><strong>${product.stock}</strong> unit</td>
+                        <td><span class="badge ${status.badge}">${status.icon} ${status.text}</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-sm btn-edit" onclick="editBarang(${product.id})">✏️ Edit</button>
+                                <button class="btn-sm btn-delete" onclick="hapusBarang(${product.id})">🗑️ Hapus</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+          tbody.innerHTML += row;
+        });
+
+        updateStats(data);
+      }
+
+      function updateStats(data) {
+        document.getElementById("total-items").textContent = data.length;
+        const categories = [...new Set(data.map((p) => p.category))];
+        document.getElementById("total-categories").textContent =
+          categories.length;
+        const lowStock = data.filter((p) => p.stock < 20).length;
+        document.getElementById("low-stock").textContent = lowStock;
+      }
+
+      // Search functionality
+      document
+        .getElementById("searchInput")
+        .addEventListener("input", function (e) {
+          const searchTerm = e.target.value.toLowerCase();
+          const filtered = products.filter(
+            (p) =>
+              p.name.toLowerCase().includes(searchTerm) ||
+              p.code.toLowerCase().includes(searchTerm)
+          );
+          renderTable(filtered);
+        });
+
+      // Category filter
+      document
+        .getElementById("categoryFilter")
+        .addEventListener("change", function (e) {
+          const category = e.target.value;
+          const filtered = category
+            ? products.filter((p) => p.category === category)
+            : products;
+          renderTable(filtered);
+        });
+
+      function tambahBarang() {
+        alert(
+          "Fitur Tambah Barang akan segera hadir!\n\nForm input untuk menambah barang baru."
+        );
+      }
+
+      function editBarang(id) {
+        const product = products.find((p) => p.id === id);
+        alert(
+          `Edit Barang:\n\nKode: ${product.code}\nNama: ${product.name}\nStok: ${product.stock}`
+        );
+      }
+
+      function hapusBarang(id) {
+        if (confirm("Apakah Anda yakin ingin menghapus barang ini?")) {
+          alert("Barang berhasil dihapus!");
+        }
+      }
+
+      // Initial render
+      renderTable();
+
+      // Animate stats on load
+      window.addEventListener("load", () => {
+        const stats = document.querySelectorAll(".stat-box h3");
+        stats.forEach((stat, index) => {
+          stat.style.animation = `fadeIn 0.6s ease ${index * 0.1}s forwards`;
+          stat.style.opacity = "0";
+        });
+      });
+    </script>
+  </body>
+</html>

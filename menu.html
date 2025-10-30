@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Menu</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(180deg, #1a1a1a 0%, #2d2d2d 100%);
+        height: 100vh;
+        overflow-y: auto;
+      }
+
+      .menu-container {
+        padding: 20px 0;
+      }
+
+      .menu-title {
+        color: #ffd700;
+        font-size: 1.2em;
+        font-weight: bold;
+        padding: 15px 20px;
+        border-bottom: 2px solid #c31432;
+        margin-bottom: 10px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      .menu-item {
+        display: block;
+        color: white;
+        text-decoration: none;
+        padding: 15px 20px;
+        margin: 5px 10px;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        font-size: 0.95em;
+        position: relative;
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      .menu-item:before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 100%;
+        width: 4px;
+        background: #c31432;
+        transform: scaleY(0);
+        transition: transform 0.3s ease;
+      }
+
+      .menu-item:hover {
+        background: linear-gradient(135deg, #c31432 0%, #8b0d2e 100%);
+        transform: translateX(5px);
+        box-shadow: 0 4px 15px rgba(195, 20, 50, 0.4);
+      }
+
+      .menu-item:hover:before {
+        transform: scaleY(1);
+      }
+
+      .menu-item.active {
+        background: linear-gradient(135deg, #c31432 0%, #8b0d2e 100%);
+        font-weight: bold;
+        box-shadow: 0 4px 15px rgba(195, 20, 50, 0.4);
+      }
+
+      .menu-icon {
+        margin-right: 10px;
+        font-size: 1.1em;
+      }
+
+      .menu-divider {
+        height: 1px;
+        background: rgba(255, 255, 255, 0.1);
+        margin: 15px 20px;
+      }
+
+      /* Scrollbar styling */
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+
+      ::-webkit-scrollbar-track {
+        background: #1a1a1a;
+      }
+
+      ::-webkit-scrollbar-thumb {
+        background: #c31432;
+        border-radius: 4px;
+      }
+
+      ::-webkit-scrollbar-thumb:hover {
+        background: #8b0d2e;
+      }
+
+      @media (max-width: 768px) {
+        .menu-item {
+          font-size: 0.85em;
+          padding: 12px 15px;
+        }
+
+        .menu-title {
+          font-size: 1em;
+          padding: 12px 15px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="menu-container">
+      <div class="menu-title">📋 MENU UTAMA</div>
+
+      <a
+        href="beranda.html"
+        target="frameIsi"
+        class="menu-item active"
+        id="menu-beranda"
+      >
+        <span class="menu-icon">🏠</span> Beranda
+      </a>
+
+      <a
+        href="list-barang.html"
+        target="frameIsi"
+        class="menu-item"
+        id="menu-barang"
+      >
+        <span class="menu-icon">📦</span> List Barang
+      </a>
+
+      <a
+        href="list-harga.html"
+        target="frameIsi"
+        class="menu-item"
+        id="menu-harga"
+      >
+        <span class="menu-icon">💰</span> List Harga
+      </a>
+
+      <a
+        href="laporan-keuangan.html"
+        target="frameIsi"
+        class="menu-item"
+        id="menu-laporan"
+      >
+        <span class="menu-icon">📊</span> Laporan Keuangan
+      </a>
+    </div>
+
+    <script>
+      // Active menu handling
+      const menuItems = document.querySelectorAll(".menu-item");
+
+      menuItems.forEach((item) => {
+        item.addEventListener("click", function (e) {
+          if (this.getAttribute("href") !== "#") {
+            menuItems.forEach((menu) => menu.classList.remove("active"));
+            this.classList.add("active");
+
+            // Save active menu to localStorage
+            const menuId = this.getAttribute("id");
+            if (menuId) {
+              localStorage.setItem("activeMenu", menuId);
+            }
+          }
+        });
+      });
+
+      // Restore active menu on page load
+      window.addEventListener("load", () => {
+        const activeMenuId = localStorage.getItem("activeMenu");
+        if (activeMenuId) {
+          const activeMenu = document.getElementById(activeMenuId);
+          if (activeMenu) {
+            menuItems.forEach((menu) => menu.classList.remove("active"));
+            activeMenu.classList.add("active");
+          }
+        }
+      });
+    </script>
+  </body>
+</html>
